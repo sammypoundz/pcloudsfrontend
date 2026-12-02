@@ -21,3 +21,4 @@ For a local backend at `http://localhost:3001`, leave `VITE_API_URL` unset to us
 - Redeploy after changing environment variables.
 
 The backend's `FRONTEND_URL` must include the deployed frontend origin so browser API requests pass CORS checks.
+# pcloudsfrontend
