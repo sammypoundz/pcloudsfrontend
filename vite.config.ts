@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: {
-    // In dev, proxy /api to the Node backend (npm run server / npm run dev:all)
+    // In local development, proxy /api to the separately running Node backend.
     proxy: {
       "/api": {
         target: process.env.BACKEND_URL || "http://localhost:3001",
