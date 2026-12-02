@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-black text-gray-200 antialiased;
+  }
+}
+
+@layer components {
+  .code-block {
+    @apply font-mono text-sm bg-[#0a0a0a] border border-[#333] rounded-lg p-4 overflow-x-auto;
+  }
+  
+  .gradient-border {
+    @apply relative rounded-xl bg-gradient-to-r from-gray-700 to-gray-600 p-[1px];
+  }
+  
+  .gradient-border-inner {
+    @apply bg-black rounded-xl p-6 h-full;
+  }
+}
+/* Print invoice: only show the invoice card when printing (Print / Save as PDF) */
+@media print {
+  body.printing-invoice *:not(.print-invoice-root):not(.print-invoice-root *) {
+    visibility: hidden;
+  }
+  body.printing-invoice .print-invoice-root {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+  body.printing-invoice .print-invoice-root * {
+    visibility: visible;
+  }
+  body.printing-invoice .print\:hidden {
+    display: none !important;
+  }
+  /* Make the dark invoice readable on paper */
+  body.printing-invoice {
+    background: #fff !important;
+  }
+  body.printing-invoice .print-invoice-root .bg-gray-900,
+  body.printing-invoice .print-invoice-root .bg-gray-800\/40,
+  body.printing-invoice .print-invoice-root .bg-gray-800\/60 {
+    background: #fff !important;
+  }
+  body.printing-invoice .print-invoice-root .text-white,
+  body.printing-invoice .print-invoice-root .text-gray-200,
+  body.printing-invoice .print-invoice-root .text-gray-300 {
+    color: #111 !important;
+  }
+  body.printing-invoice .print-invoice-root .border-gray-800,
+  body.printing-invoice .print-invoice-root .border-gray-700 {
+    border-color: #ddd !important;
+  }
+}
