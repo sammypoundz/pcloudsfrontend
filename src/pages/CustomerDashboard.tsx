@@ -151,6 +151,7 @@ export default function CustomerDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [showMigrationNotice, setShowMigrationNotice] = useState(true);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem("pclouds-theme");
     return saved === "light" ? "light" : "dark";
@@ -266,6 +267,37 @@ export default function CustomerDashboard() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
+      {showMigrationNotice && (
+        <div className="pc-modal-backdrop">
+          <section
+            className="pc-migration-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pc-migration-title"
+          >
+            <button
+              className="pc-icon-button pc-migration-close"
+              onClick={() => setShowMigrationNotice(false)}
+              aria-label="Close migration notice"
+            >
+              <FiX />
+            </button>
+            <p className="pc-migration-eyebrow">Service update</p>
+            <h2 id="pc-migration-title">Your service is still under migration</h2>
+            <p>
+              We’ll contact you at{" "}
+              <a href="mailto:aminuadamumaje@gmail.com">aminuadamumaje@gmail.com</a>{" "}
+              when the migration is complete.
+            </p>
+            <button
+              className="pc-button pc-button-primary"
+              onClick={() => setShowMigrationNotice(false)}
+            >
+              Got it
+            </button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
