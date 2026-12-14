@@ -1,4 +1,4 @@
-// src/pages/SignUpPage.tsx
+﻿// src/pages/SignUpPage.tsx
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -36,7 +36,7 @@ const SignUpPage = () => {
     try {
       await signupWithEmail(email, password, name);
       addToast("success", "Account created successfully");
-      navigate("/dashboard");
+      navigate("/onboarding");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Signup failed. Please try again.";
       setError(message);
@@ -60,15 +60,15 @@ const SignUpPage = () => {
   return (
     <main className="pc-auth">
       <div className="pc-auth-shell">
-        <Link to="/" className="pc-auth-brand" aria-label="PClouds home">
+        <Link to="/" className="pc-auth-brand" aria-label="PKLUSTERs home">
           <span className="pc-auth-logo">P</span>
-          <span>PClouds</span>
+          <span>PKLUSTERs</span>
         </Link>
 
         <section className="pc-auth-card" aria-labelledby="signup-title">
           <div className="pc-auth-heading">
             <p>Customer account</p>
-            <h1 id="signup-title">Create a PClouds account</h1>
+            <h1 id="signup-title">Create a PKLUSTERs account</h1>
           </div>
 
           <button
@@ -168,7 +168,7 @@ const SignUpPage = () => {
         </section>
 
         <p className="pc-auth-terms">
-          By continuing, you agree to PClouds Terms of Service and Privacy Policy.
+          By continuing, you agree to PKLUSTERs Terms of Service and Privacy Policy.
         </p>
       </div>
     </main>

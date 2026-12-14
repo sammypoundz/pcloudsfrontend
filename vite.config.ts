@@ -5,10 +5,10 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: {
-    // In local development, proxy /api requests to the configured backend.
+    // In local development, proxy /api requests to the hosted backend by default.
     proxy: {
       "/api": {
-        target: process.env.BACKEND_URL || "https://pclouds.onrender.com",
+        target: "https://pclouds.onrender.com",
         changeOrigin: true,
       },
     },

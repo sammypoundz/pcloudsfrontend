@@ -1,4 +1,4 @@
-// src/pages/PCloudsDashboard.tsx
+﻿// src/pages/PKLUSTERsDashboard.tsx
 import React, { useState, useEffect, useRef } from "react";
 import {
   FiGlobe, FiServer, FiKey, FiLayers, FiCommand, FiBox,
@@ -13,7 +13,7 @@ import { useAuth, useToast, apiRequest, initializePaystack } from "../shared";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ---------- Types (camelCase for frontend) ----------
-interface PCloudsDomain {
+interface PKLUSTERsDomain {
   id: string;
   name: string;
   status: "active" | "expired" | "pending";
@@ -122,7 +122,7 @@ function toCamelCase<T>(obj: any): T {
 }
 
 // ---------- Main Component ----------
-export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashboard?: () => void }) => {
+export const PKLUSTERsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashboard?: () => void }) => {
   const { user, logout } = useAuth();
   const { addToast } = useToast();
 
@@ -131,7 +131,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Data state
-  const [domains, setDomains] = useState<PCloudsDomain[]>([]);
+  const [domains, setDomains] = useState<PKLUSTERsDomain[]>([]);
   const [hosting, setHosting] = useState<HostingPlan[]>([]);
   const [apis, setApis] = useState<ApiKey[]>([]);
   const [library, setLibrary] = useState<LibraryItem[]>([]);
@@ -163,8 +163,8 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
     onConfirm: () => void;
   } | null>(null);
   const [showApiKey, setShowApiKey] = useState<{ key: string; model: string } | null>(null);
-  const [showTransferModal, setShowTransferModal] = useState<{ domain: PCloudsDomain } | null>(null);
-  const [showDnsModal, setShowDnsModal] = useState<{ domain: PCloudsDomain } | null>(null);
+  const [showTransferModal, setShowTransferModal] = useState<{ domain: PKLUSTERsDomain } | null>(null);
+  const [showDnsModal, setShowDnsModal] = useState<{ domain: PKLUSTERsDomain } | null>(null);
   const [showManageHostingModal, setShowManageHostingModal] = useState<{ plan: HostingPlan } | null>(null);
   const [showRegenerateKeyModal, setShowRegenerateKeyModal] = useState<{ api: ApiKey } | null>(null);
   const [showUsageModal, setShowUsageModal] = useState<{ api: ApiKey } | null>(null);
@@ -176,7 +176,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
 
   // CLI state
   const [cliHistory, setCliHistory] = useState<{ input: string; output: string }[]>([
-    { input: "pcloud deploy", output: "→ Building your application...\n→ Deploying to edge network...\n✓ Deployment complete (12.3s)\n→ https://my-app.pclouds.africa" },
+    { input: "pcloud deploy", output: "→ Building your application...\n→ Deploying to edge network...\n✓ Deployment complete (12.3s)\n→ https://my-app.PKLUSTERs.africa" },
   ]);
   const [cliInput, setCliInput] = useState("");
 
@@ -361,8 +361,8 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
           name: selectedDomain.name,
           expires_at: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
           registered_at: new Date().toISOString().split('T')[0],
-          registrar: 'PCLOUDs',
-          dns: ['ns1.pclouds.africa', 'ns2.pclouds.africa'],
+          registrar: 'PKLUSTERs',
+          dns: ['ns1.PKLUSTERs.africa', 'ns2.PKLUSTERs.africa'],
           auto_renew: true,
           price: parseFloat(selectedDomain.price),
           tld: selectedDomain.name.split('.').pop() || '.com',
@@ -378,7 +378,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
     } catch (e) { addToast('error', 'Purchase failed'); }
   };
 
-  const handleRenewDomain = (domain: PCloudsDomain) => {
+  const handleRenewDomain = (domain: PKLUSTERsDomain) => {
     setShowConfirmAction({
       action: `Renew ${domain.name}`,
       item: domain,
@@ -398,8 +398,8 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
     });
   };
 
-  const handleTransferDomain = (domain: PCloudsDomain) => setShowTransferModal({ domain });
-  const handleDeleteDomain = (domain: PCloudsDomain) => {
+  const handleTransferDomain = (domain: PKLUSTERsDomain) => setShowTransferModal({ domain });
+  const handleDeleteDomain = (domain: PKLUSTERsDomain) => {
     setShowConfirmAction({
       action: `Delete ${domain.name}`,
       item: domain,
@@ -411,7 +411,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
       }
     });
   };
-  const handleManageDNS = (domain: PCloudsDomain) => {
+  const handleManageDNS = (domain: PKLUSTERsDomain) => {
     const records = domain.dns.map(d => {
       const parts = d.split(' ');
       if (parts.length >= 3) return { name: parts[0], type: parts[1], value: parts.slice(2).join(' ') };
@@ -523,7 +523,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
     const input = cliInput.trim();
     let output = "";
     if (input === "pcloud deploy") {
-      output = "→ Building your application...\n→ Deploying to edge network...\n✓ Deployment complete (12.3s)\n→ https://my-app.pclouds.africa";
+      output = "→ Building your application...\n→ Deploying to edge network...\n✓ Deployment complete (12.3s)\n→ https://my-app.PKLUSTERs.africa";
     } else if (input === "pcloud logs --tail") {
       output = "2025-04-20 10:23:15 [INFO] Server started\n2025-04-20 10:23:18 [INFO] Health check passed\n2025-04-20 10:23:20 [ERROR] Timeout on /api/users\n2025-04-20 10:23:22 [INFO] Retry succeeded";
     } else if (input.startsWith("pcloud")) {
@@ -557,7 +557,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
   };
 
   // ---------- Detail Panels (unchanged) ----------
-  const DomainDetail = ({ domain }: { domain: PCloudsDomain }) => (
+  const DomainDetail = ({ domain }: { domain: PKLUSTERsDomain }) => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-2xl font-bold">{domain.name}</h3>
@@ -1158,7 +1158,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
     return (
       <div className="space-y-6">
         <p className="text-gray-400 text-sm">
-          All services you have purchased or activated on PCLOUDs.
+          All services you have purchased or activated on PKLUSTERs.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <ServiceCard icon={<FiGlobe className="text-green-400" />} title="Domains" items={domains} type="domain" />
@@ -1616,7 +1616,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
         "→ Uploading to edge network...",
         "→ Deploying to africa-west region...",
         "✓ Deployment complete in 8.4s",
-        `→ https://${appName}.pclouds.africa`,
+        `→ https://${appName}.PKLUSTERs.africa`,
       ];
       steps.forEach((msg, i) => {
         setTimeout(() => {
@@ -1664,7 +1664,7 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
       <div className="sticky top-0 z-10 bg-gray-950/80 backdrop-blur-md border-b border-gray-800 px-6 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <h2 className="text-xl font-bold">PClouds Dashboard</h2>
+            <h2 className="text-xl font-bold">PKLUSTERs Dashboard</h2>
             <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">v2</span>
           </div>
 
@@ -1737,11 +1737,11 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
             </div>
           </div>
           <div className="bg-gray-900/50 rounded-xl p-3 font-mono text-xs border border-gray-800">
-            <code>$ npx pclouds init my-app</code><br />
+            <code>$ npx PKLUSTERs init my-app</code><br />
             <code>$ cd my-app</code><br />
-            <code className="text-green-400">$ pclouds deploy --prod</code><br />
+            <code className="text-green-400">$ PKLUSTERs deploy --prod</code><br />
             <code className="text-blue-400">✅ Deployment ready in 12.3s</code><br />
-            <code className="text-gray-400">→ https://my-app.pclouds.africa</code>
+            <code className="text-gray-400">→ https://my-app.PKLUSTERs.africa</code>
           </div>
         </div>
       </div>
@@ -1840,11 +1840,11 @@ export const PCloudsOriginalDashboard = ({ onSwitchDashboard }: { onSwitchDashbo
             </div>
             <div className="space-y-2">
               <div className="p-3 rounded-lg bg-gray-800/30 flex justify-between">
-                <div><span className="font-medium">my-app</span><div className="text-xs text-gray-500">my-app.pclouds.africa</div></div>
+                <div><span className="font-medium">my-app</span><div className="text-xs text-gray-500">my-app.PKLUSTERs.africa</div></div>
                 <span className="text-green-400 text-xs">Ready</span>
               </div>
               <div className="p-3 rounded-lg bg-gray-800/30 flex justify-between">
-                <div><span className="font-medium">api-backend</span><div className="text-xs text-gray-500">api-backend.pclouds.africa</div></div>
+                <div><span className="font-medium">api-backend</span><div className="text-xs text-gray-500">api-backend.PKLUSTERs.africa</div></div>
                 <span className="text-green-400 text-xs">Ready</span>
               </div>
             </div>

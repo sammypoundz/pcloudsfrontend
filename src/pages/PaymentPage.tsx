@@ -1,4 +1,4 @@
-// src/pages/PaymentPage.tsx
+﻿// src/pages/PaymentPage.tsx
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -333,7 +333,7 @@ export default function PaymentPage() {
             <FiCloud className="text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">PCLOUDs</h1>
+            <h1 className="text-xl font-bold">PKLUSTERs</h1>
             <p className="text-gray-500 text-xs">pKlusters – Secure Payment</p>
           </div>
           <FiLock

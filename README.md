@@ -6,10 +6,10 @@ The Node.js API is maintained separately in `sammypoundz/pclouds`.
 ## Local development
 
 1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend API URL, including `/api`.
+2. Optionally copy `.env.example` to `.env` to override the default backend API URL. Include `/api` in `VITE_API_URL`.
 3. Run `npm run dev`.
 
-For a local backend at `http://localhost:3001`, leave `VITE_API_URL` unset to use the Vite `/api` development proxy.
+When `VITE_API_URL` is unset, development uses the Vite `/api` proxy and production uses `https://pclouds.onrender.com/api`.
 
 ## Vercel deployment
 
@@ -17,7 +17,7 @@ For a local backend at `http://localhost:3001`, leave `VITE_API_URL` unset to us
 - Use the repository root as the project root.
 - Build command: `npm run build`
 - Output directory: `dist`
-- Set `VITE_API_URL` to the deployed backend URL ending in `/api`, for example `https://your-backend.onrender.com/api`.
+- The frontend defaults to `https://pclouds.onrender.com/api`. Set `VITE_API_URL` only when using a different backend, and include `/api`.
 - Redeploy after changing environment variables.
 
 The backend's `FRONTEND_URL` must include the deployed frontend origin so browser API requests pass CORS checks.

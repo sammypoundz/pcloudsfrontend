@@ -17,6 +17,7 @@ import {
   FiClock,
   FiRefreshCw,
 } from "react-icons/fi";
+import { API_BASE } from "../shared";
 
 type DomainItem = {
   name: string;
@@ -45,7 +46,9 @@ const validateLabel = (input: string): string | null => {
 // Domain availability comes from our own backend (server/routes/api.js), which
 // proxies RDAP registry lookups server-side — no CORS issues, no client keys.
 const checkDomains = async (name: string) => {
-  const res = await fetch(`/api/domains/check?name=${encodeURIComponent(name)}`);
+  const res = await fetch(
+    `${API_BASE}/domains/check?name=${encodeURIComponent(name)}`,
+  );
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || `Lookup failed (HTTP ${res.status})`);

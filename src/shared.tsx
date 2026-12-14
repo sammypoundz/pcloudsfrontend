@@ -1,4 +1,4 @@
-// src/shared.tsx
+﻿// src/shared.tsx
 import React, { useState, useEffect, useRef, createContext, useContext, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -68,8 +68,8 @@ const loadPaystackScript = (): Promise<void> => new Promise((resolve) => {
   script.onload = () => resolve();
   document.body.appendChild(script);
 });
-// const PAYSTACK_PUBLIC_KEY = 'pk_test_a2f79913f3b3607234f0aad0b6a1a69407021899'; // Replace with your key
-const PAYSTACK_PUBLIC_KEY = 'pk_live_bfaf12f5a76cf1291126bc60a8b009a2b2416feb'; // Replace with your key
+// Test mode key — switch to the live key before going live
+const PAYSTACK_PUBLIC_KEY = 'pk_test_a2f79913f3b3607234f0aad0b6a1a69407021899';
 export interface PaystackOptions {
   email?: string;
   amount: number;
@@ -96,24 +96,68 @@ export const initializePaystack = async (options: PaystackOptions) => {
 };
 
 // -------------------- API --------------------
-// Same-origin backend (Node.js/Express). In dev, Vite proxies /api to the
-// backend server; in production the Express server serves the built frontend.
+// In dev, Vite proxies /api to the backend. Production MUST point at the
+// deployed backend — either via VITE_API_URL or the fallback below.
 export const API_BASE =
-  (import.meta.env && import.meta.env.VITE_API_URL) || '/api';
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? '/api' : 'https://pclouds.onrender.com/api');
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
   const token = localStorage.getItem('token');
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...options.headers as Record<string, string> };
   if (token) headers['Authorization'] = `Bearer ${token}`;
   const response = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'API request failed');
+  const raw = await response.text();
+  let data: any = null;
+  try {
+    data = raw ? JSON.parse(raw) : null;
+  } catch {
+    // Non-JSON response (e.g. an HTML error page from a proxy or a 404 route)
+    throw new Error(
+      response.ok
+        ? 'The server returned an unexpected response. Please try again.'
+        : `Request failed (${response.status}). Please try again.`,
+    );
+  }
+  if (!response.ok) throw new Error(data?.error || 'API request failed');
   return data;
 }
-export async function updateUserProfile(data: { name?: string; email?: string }) {
+export async function updateUserProfile(data: {
+  name?: string;
+  email?: string;
+  billingAddress?: Address;
+  residentialAddress?: Address;
+  taxInformation?: TaxInformation;
+  invoicePreferences?: InvoicePreferences;
+  currency?: string;
+}) {
   return apiRequest('/auth/profile', { method: 'PUT', body: JSON.stringify(data) });
 }
 export async function changePassword(oldPassword: string, newPassword: string) {
   return apiRequest('/auth/password', { method: 'PUT', body: JSON.stringify({ oldPassword, newPassword }) });
+}
+
+// Resend a login OTP code for an existing login challenge
+export async function resendLoginOtp(challengeId: string) {
+  return apiRequest('/auth/login/resend-otp', {
+    method: 'POST',
+    body: JSON.stringify({ challengeId }),
+  });
+}
+
+// Forgot password — request a reset code to be emailed
+export async function forgotPassword(email: string) {
+  return apiRequest('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+// Reset password — verify the reset OTP and set a new password
+export async function resetPassword(challengeId: string, code: string, newPassword: string) {
+  return apiRequest('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ challengeId, code, newPassword }),
+  });
 }
 
 // -------------------- EXCHANGE RATE --------------------
@@ -166,8 +210,65 @@ export const Loader = ({ size = "w-8 h-8", color = "text-blue-500" }: { size?: s
 );
 
 // -------------------- AUTH CONTEXT --------------------
+export type Address = {
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+};
+
+export const emptyAddress: Address = {
+  street: "",
+  city: "",
+  state: "",
+  postalCode: "",
+  country: "",
+};
+
+export type TaxInformation = {
+  taxId: string;
+  taxName: string;
+  taxAddress: string;
+};
+
+export type InvoicePreferences = {
+  receiveEmailInvoices: boolean;
+  invoiceEmail: string;
+};
+
+export const emptyTaxInformation: TaxInformation = {
+  taxId: "",
+  taxName: "",
+  taxAddress: "",
+};
+
+export const emptyInvoicePreferences: InvoicePreferences = {
+  receiveEmailInvoices: false,
+  invoiceEmail: "",
+};
+
 export interface User {
-  id: string; email: string; name: string; avatar?: string; provider: 'github' | 'email';
+  id: string;
+  email: string;
+  name: string;
+  avatar?: string;
+  provider: 'github' | 'email';
+  accountType?: 'client' | 'developer';
+  onboardingComplete?: boolean;
+  billingAddress?: Address;
+  residentialAddress?: Address;
+  taxInformation?: TaxInformation;
+  invoicePreferences?: InvoicePreferences;
+  currency?: string;
+}
+interface EmailLoginResponse {
+  error?: string;
+  token?: string;
+  user?: User;
+  requiresTwoFactor?: boolean;
+  challengeId?: string;
+  email?: string;
 }
 interface AuthContextType {
   user: User | null;
@@ -175,8 +276,10 @@ interface AuthContextType {
   loading: boolean; // <-- NEW: loading state
   setUser: (user: User | null) => void;
   loginWithGitHub: () => Promise<void>;
-  loginWithEmail: (email: string, password: string) => Promise<void>;
+  loginWithEmail: (email: string, password: string) => Promise<EmailLoginResponse>;
+  verifyEmailLogin: (challengeId: string, code: string) => Promise<void>;
   signupWithEmail: (email: string, password: string, name: string) => Promise<void>;
+  chooseAccountType: (accountType: NonNullable<User['accountType']>) => Promise<void>;
   logout: () => void;
   showAuthModal: boolean;
   setShowAuthModal: (show: boolean) => void;
@@ -251,9 +354,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const loginWithGitHub = async () => { window.location.href = `${API_BASE}/auth/github`; };
-  const loginWithEmail = async (email: string, password: string) => {
+  const loginWithEmail = async (email: string, password: string): Promise<EmailLoginResponse> => {
     let res: Response;
-    let data: any;
+    let data: EmailLoginResponse;
     try {
       res = await fetch(`${API_BASE}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), password }) });
       data = await res.json();
@@ -261,6 +364,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       throw new Error('Unable to reach the authentication server');
     }
     if (!res.ok) throw new Error(data.error || 'Login failed');
+    if (data.requiresTwoFactor) {
+      if (!data.challengeId) throw new Error('The server did not create a verification challenge');
+      return data;
+    }
+    if (!data.token || !data.user) throw new Error('The authentication server returned an invalid response');
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('auth_user', JSON.stringify(data.user));
+    setUser(data.user);
+    return { requiresTwoFactor: false };
+  };
+  const verifyEmailLogin = async (challengeId: string, code: string) => {
+    let res: Response;
+    let data: EmailLoginResponse;
+    try {
+      res = await fetch(`${API_BASE}/auth/login/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId, code }),
+      });
+      data = await res.json();
+    } catch {
+      throw new Error('Unable to reach the authentication server');
+    }
+    if (!res.ok) throw new Error(data.error || 'Verification failed');
+    if (!data.token || !data.user) throw new Error('The authentication server returned an invalid response');
     localStorage.setItem('token', data.token);
     localStorage.setItem('auth_user', JSON.stringify(data.user));
     setUser(data.user);
@@ -279,6 +407,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('auth_user', JSON.stringify(data.user));
     setUser(data.user);
   };
+  const chooseAccountType = async (accountType: NonNullable<User['accountType']>) => {
+    const updatedUser = await apiRequest('/auth/onboarding', {
+      method: 'POST',
+      body: JSON.stringify({ accountType }),
+    });
+    localStorage.setItem('auth_user', JSON.stringify(updatedUser));
+    setUser(updatedUser);
+  };
   const refreshUser = async () => {
     try { const data = await apiRequest('/auth/profile'); const updatedUser = { ...user, ...data }; localStorage.setItem('auth_user', JSON.stringify(updatedUser)); setUser(updatedUser); }
     catch (err) { console.error('Failed to refresh user', err); }
@@ -294,7 +430,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser,
       loginWithGitHub,
       loginWithEmail,
+      verifyEmailLogin,
       signupWithEmail,
+      chooseAccountType,
       logout,
       showAuthModal,
       setShowAuthModal,
@@ -351,6 +489,22 @@ export const GitHubCallback = () => {
 
     const token = searchParams.get('token');
     const userRaw = searchParams.get('user');
+    const requiresTwoFactor = searchParams.get('requiresTwoFactor');
+    const challengeId = searchParams.get('challengeId');
+    const email = searchParams.get('email');
+
+    // Two-factor authentication required — hand off to the sign-in page
+    // which already has the OTP verification flow.
+    if (requiresTwoFactor === 'true' && challengeId) {
+      processed.current = true;
+      navigate(
+        `/signin?challengeId=${encodeURIComponent(challengeId)}&email=${encodeURIComponent(
+          email || ''
+        )}&requiresTwoFactor=true`,
+        { replace: true }
+      );
+      return;
+    }
 
     if (token && userRaw) {
       try {
@@ -450,7 +604,7 @@ export const Navbar = () => {
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
           <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center"><FiCloud className="text-black" /></div>
-          <span className="font-bold text-xl tracking-tight">PCLOUDs</span>
+          <span className="font-bold text-xl tracking-tight">PKLUSTERs</span>
         </Link>
         <div className="hidden md:flex items-center gap-6 text-gray-400 text-sm">
           <Link to="/" className="hover:text-white transition">Clusters</Link>
@@ -469,8 +623,12 @@ export const Navbar = () => {
               </button>
               {dropdownOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-black border border-[#333] rounded-lg shadow-lg py-1 z-20">
-                  <Link to="/profile" className="block px-4 py-2 text-sm text-gray-300 hover:bg-[#1a1a1a]" onClick={() => setDropdownOpen(false)}><FiUser className="inline mr-2" /> Profile</Link>
-                  <Link to="/settings" className="block px-4 py-2 text-sm text-gray-300 hover:bg-[#1a1a1a]" onClick={() => setDropdownOpen(false)}><FiSettings className="inline mr-2" /> Settings</Link>
+                  {!isHome && (
+                    <>
+                      <Link to="/profile" className="block px-4 py-2 text-sm text-gray-300 hover:bg-[#1a1a1a]" onClick={() => setDropdownOpen(false)}><FiUser className="inline mr-2" /> Profile</Link>
+                      <Link to="/settings" className="block px-4 py-2 text-sm text-gray-300 hover:bg-[#1a1a1a]" onClick={() => setDropdownOpen(false)}><FiSettings className="inline mr-2" /> Settings</Link>
+                    </>
+                  )}
                   <button onClick={handleLogout} className="block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-[#1a1a1a]">Logout</button>
                 </div>
               )}
@@ -495,7 +653,7 @@ export const Footer = () => (
         <div className="col-span-2">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center"><FiCloud className="text-black" /></div>
-            <span className="font-bold text-xl">PCLOUDs</span>
+            <span className="font-bold text-xl">PKLUSTERs</span>
           </div>
           <p className="text-gray-500 text-sm max-w-xs">Building Africa's default infrastructure platform for developers and startups.</p>
           {/* Social icons removed */}
@@ -529,7 +687,7 @@ export const Footer = () => (
           </ul>
         </div>
       </div>
-      <div className="pt-8 border-t border-[#222] text-center text-sm text-gray-600">&copy; 2025 PCLOUDs — Empowering African developers. All rights reserved.</div>
+      <div className="pt-8 border-t border-[#222] text-center text-sm text-gray-600">&copy; 2025 PKLUSTERs — Empowering African developers. All rights reserved.</div>
     </div>
   </footer>
 );

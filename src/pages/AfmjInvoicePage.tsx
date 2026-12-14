@@ -1,4 +1,4 @@
-// src/pages/AfmjInvoicePage.tsx
+﻿// src/pages/AfmjInvoicePage.tsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -98,7 +98,7 @@ export default function AfmjInvoicePage() {
             <FiCloud className="text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">PCLOUDs</h1>
+            <h1 className="text-xl font-bold">PKLUSTERs</h1>
             <p className="text-gray-500 text-xs">
               Invoice for {AFMJ_INVOICE.client} – Secure Payment
             </p>

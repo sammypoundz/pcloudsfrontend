@@ -11,6 +11,7 @@ import {
   FiRefreshCw,
   FiAlertTriangle,
 } from "react-icons/fi";
+import { API_BASE } from "../shared";
 
 type BillingCycle = "monthly" | "yearly";
 
@@ -122,7 +123,7 @@ const fallbackPlans: Plan[] = [
 // Hosting plans come from our own backend (server/routes/api.js), which fetches
 // and parses render.com/pricing server-side and caches the result for 5 minutes.
 const fetchRenderPlans = async (): Promise<Plan[]> => {
-  const res = await fetch(`/api/hosting/plans`);
+  const res = await fetch(`${API_BASE}/hosting/plans`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = (await res.json()) as { plans: Omit<Plan, "icon" | "buttonText">[] | null };
   if (!data.plans || data.plans.length === 0) throw new Error("No plans returned");

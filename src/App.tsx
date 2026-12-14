@@ -7,7 +7,7 @@
           PartnersKlusters, TestimonialsKlusters, StatsKlusters, ProtectedRoute,
           GitHubCallback } from './shared';
   // import type { DisplayCurrency } from './shared'; // type-only import
-  import DashboardRouter from './Dashboard';
+  import DashboardRouter, { DeveloperDashboardRoute, OnboardingRoute } from './Dashboard';
   import SignInPage from './pages/SignInPage';
   import SignUpPage from './pages/SignUpPage';
   import ProfilePage from './pages/ProfilePage';
@@ -18,22 +18,24 @@
   import Library from './pages/Library';
   import PaymentPage from './pages/PaymentPage';
   import AfmjInvoicePage from './pages/AfmjInvoicePage';
+  import KiirsInvoicePage from './pages/KiirsInvoicePage';
 
   function App() {
     const location = useLocation();
     const isDashboard = location.pathname.startsWith('/dashboard');
+    const isFullscreenPage = isDashboard || location.pathname === '/onboarding' || location.pathname.startsWith('/developer-dashboard');
     const isAuthPage = location.pathname === '/signin' || location.pathname === '/signup';
     const search = new URLSearchParams(location.search);
-    const isPayment = location.pathname === '/' && (search.has('kspvib') || search.has('afmj'));
+    const isPayment = location.pathname === '/' && (search.has('kspvib') || search.has('afmj') || search.has('kiirs'));
     return (
       <ToastProvider>
         <AuthProvider>
           <div className="min-h-screen bg-black relative">
             <Particles />
             <div className="relative z-10">
-              {!isDashboard && !isPayment && !isAuthPage && <Navbar />}
+              {!isFullscreenPage && !isPayment && !isAuthPage && <Navbar />}
               <Routes>
-                <Route path="/" element={search.has('kspvib') ? <PaymentPage /> : search.has('afmj') ? <AfmjInvoicePage /> : (
+                <Route path="/" element={search.has('kspvib') ? <PaymentPage /> : search.has('afmj') ? <AfmjInvoicePage /> : search.has('kiirs') ? <KiirsInvoicePage /> : (
                   <>
                     <HeroKlusters />
                     <ArchitectureKlusters />
@@ -57,9 +59,11 @@
                 <Route path="/library" element={<ProtectedRoute><Library /></ProtectedRoute>} />
                 <Route path="/pay" element={<PaymentPage />} />
                 <Route path="/auth/callback" element={<GitHubCallback />} />
+                <Route path="/onboarding" element={<ProtectedRoute><OnboardingRoute /></ProtectedRoute>} />
+                <Route path="/developer-dashboard" element={<ProtectedRoute><DeveloperDashboardRoute /></ProtectedRoute>} />
                 <Route path="/dashboard/*" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
               </Routes>
-              {!isDashboard && !isPayment && !isAuthPage && <Footer />}
+              {!isFullscreenPage && !isPayment && !isAuthPage && <Footer />}
               <ScrollToTop />
             </div>
           </div>
